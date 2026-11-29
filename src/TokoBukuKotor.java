@@ -86,6 +86,7 @@ class FileRiwayat {
 
 class Toko {
     Keranjang keranjang = new Keranjang();
+    StrukPrinter printer = new StrukPrinterKonsol();
     EmailSender email = new EmailSender();
     FileRiwayat riwayat = new FileRiwayat();
 
@@ -94,28 +95,10 @@ class Toko {
     }
 
     void checkout(String pelanggan, String alamatEmail, MetodeBayar metode) {
-        System.out.println("================ STRUK =================");
-        System.out.println("Pelanggan : " + pelanggan);
-        for (Buku b : keranjang.getIsi()) {
-            System.out.println(b.getJudul() + " (" + b.getPenulis() + ")");
-            System.out.println("  Harga       : " + Buku.formatRupiah(b.getHarga()));
-            System.out.println("  Keterangan  : " + b.keterangan());
-            System.out.println("  Harga akhir : " + Buku.formatRupiah(b.hargaAkhir()));
-        }
         int total = keranjang.hitungTotal();
         int bayar = metode.totalBayar(total);
-        System.out.println("-----------------------------------------");
-        System.out.println("Total belanja : " + Buku.formatRupiah(total));
-        System.out.println("Metode bayar  : " + metode.nama());
-        System.out.println("Total bayar   : " + Buku.formatRupiah(bayar));
-        System.out.println("Berat kiriman : " + keranjang.totalBerat() + " gram");
 
-        System.out.println("-------------- LINK UNDUH ---------------");
-        for (BisaDiunduh d : keranjang.getDiunduh()) {
-            System.out.println(d.linkUnduh());
-        }
-        System.out.println("-----------------------------------------");
-
+        printer.cetak(pelanggan, keranjang, metode, total, bayar);
         riwayat.simpan(pelanggan + ";" + keranjang.jumlah() + " buku;" + Buku.formatRupiah(bayar));
         email.kirim(alamatEmail, "Terima kasih " + pelanggan + ", total bayar " + Buku.formatRupiah(bayar));
     }
